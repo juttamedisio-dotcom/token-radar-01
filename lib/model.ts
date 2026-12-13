@@ -39,14 +39,16 @@ export const MODEL: ModelParams = {
   growth_cap: 50,
   // Growth carries a little more weight than the starter: a pre-token protocol
   // compounding TVL at this stage is the clearest launch signal we have.
-  growth_weight: 0.6,
+  // Second revision: 0.55 instead of 0.6 so a one-week spike alone cannot
+  // outrank a much larger protocol that has compounded steadily.
+  growth_weight: 0.55,
   maturity_floor: 0.7,
   maturity_days: 730,
   maturity_range: 0.6,
   unknown_age_days: 365,
 };
 
-export const MODEL_VERSION = 'radar-mdl-3';
+export const MODEL_VERSION = 'radar-mdl-3-rev2';
 
 export interface BoardRow extends ProtocolRecord {
   token_status: 'pre-token' | 'live';
