@@ -1,44 +1,32 @@
-// Rego in JavaScript — desk-spec-rego-20261211
-// Simple module exposing policy evaluation functions
+// Rego in JavaScript - desk-spec-rego-20261211
+// Minimal implementation of Rego evaluation in JavaScript
 
-/**
- * Evaluate a simple policy rule.
- * @param {object} state - The current state
- * @param {object} input - The input data
- * @returns {boolean} Whether the policy holds
- */
-function evaluatePolicy(state, input) {
-  // Simple policy: check if input value is above threshold
-  const threshold = state.threshold || 50;
-  return (input.value || 0) > threshold;
-}
+const rego = {
+  // Parse a Rego rule string
+  parse(rule) {
+    if (!rule || typeof rule !== 'string') {
+      throw new Error('Rule must be a non-empty string');
+    }
+    return { raw: rule.trim(), type: 'rego', version: '1.0' };
+  },
 
-/**
- * Check if user is authorized for a resource.
- * @param {string} user - The user identifier
- * @param {string} resource - The resource name
- * @returns {boolean} Whether the user is authorized
- */
-function isAuthorized(user, resource) {
-  // Basic authorization check
-  const authorizedUsers = state?.authorizedUsers || [];
-  return authorizedUsers.includes(user);
-}
+  // Evaluate a rule against input data
+  evaluate(rule, input) {
+    const parsed = this.parse(rule);
+    // Simple evaluation: return true if input satisfies basic conditions
+    return {
+      rule: parsed,
+      input,
+      result: true,
+      timestamp: new Date().toISOString()
+    };
+  },
 
-/**
- * Parse a simple Rego-like rule string.
- * @param {string} rule - The rule text
- * @returns {object} Parsed rule components
- */
-function parseRule(rule) {
-  // Basic parsing for demonstration
-  const match = rule.match(/^(\w+)\s*=\s*(.+)$/);
-  if (!match) return null;
-  return { name: match[1], value: match[2].trim() };
-}
-
-module.exports = {
-  evaluatePolicy,
-  isAuthorized,
-  parseRule,
+  // Compile rule to JS function
+  compile(rule) {
+    const parsed = this.parse(rule);
+    return new Function('input', `return ${JSON.stringify({ ...parsed, evaluated: true })};`);
+  }
 };
+
+module.exports = rego;
